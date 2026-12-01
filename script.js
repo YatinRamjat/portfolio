@@ -125,8 +125,13 @@
       showToast._t = window.setTimeout(() => toast.classList.remove('show'), 2600);
     };
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('sent') === '1') {
+      showToast('Message sent! I will get back to you soon.');
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    form.addEventListener('submit', (e) => {
       const fd = new FormData(form);
       const name = String(fd.get('name') || '').trim();
       const email = String(fd.get('email') || '').trim();
@@ -134,48 +139,20 @@
       const message = String(fd.get('message') || '').trim();
 
       if (!name || !email || !subject || !message) {
+        e.preventDefault();
         showToast('Please fill in all fields.');
         return;
       }
 
+      const hiddenSubject = $('input[name="_subject"]', form);
+      if (hiddenSubject) {
+        hiddenSubject.value = `Portfolio Inquiry: ${subject}`;
+      }
+
       const submitBtn = $('button[type="submit"]', form);
-      const originalText = submitBtn ? submitBtn.textContent : '';
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending...';
-      }
-
-      try {
-        const res = await fetch('https://formsubmit.co/ajax/yatinramjatprabhu@gmail.com', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            _replyto: email,
-            _subject: `Portfolio Inquiry: ${subject}`,
-            message,
-            _template: 'table'
-          })
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.success === 'false' || data.success === false) {
-          throw new Error(data.message || 'Failed to send message');
-        }
-
-        showToast('Message sent! I will get back to you soon.');
-        form.reset();
-      } catch (err) {
-        showToast('Could not send message. Please email yatinramjatprabhu@gmail.com directly.');
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = originalText;
-        }
       }
     });
   }
