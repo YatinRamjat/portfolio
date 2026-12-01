@@ -1,6 +1,6 @@
 Add your images in this folder:
 
-- unnamed.jpg  (used on `index.html` and `about.html`)
+- WhatsApp Image 2026-12-01 at 8.49.43 PM.jpeg  (used on `index.html` and `about.html`)
 
 Tip: Use square-ish images for best results in the circle.
 

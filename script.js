@@ -125,7 +125,7 @@
       showToast._t = window.setTimeout(() => toast.classList.remove('show'), 2600);
     };
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(form);
       const name = String(fd.get('name') || '').trim();
@@ -137,8 +137,46 @@
         showToast('Please fill in all fields.');
         return;
       }
-      showToast('Message queued (demo). Replace with real backend later.');
-      form.reset();
+
+      const submitBtn = $('button[type="submit"]', form);
+      const originalText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/yatinramjatprabhu@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            _replyto: email,
+            _subject: `Portfolio Inquiry: ${subject}`,
+            message,
+            _template: 'table'
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === 'false' || data.success === false) {
+          throw new Error(data.message || 'Failed to send message');
+        }
+
+        showToast('Message sent! I will get back to you soon.');
+        form.reset();
+      } catch (err) {
+        showToast('Could not send message. Please email yatinramjatprabhu@gmail.com directly.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        }
+      }
     });
   }
 
